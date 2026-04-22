@@ -1,0 +1,155 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Манга | MangaBookStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">Manga<span>BookStore</span></a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="catalog.html">Каталог</a></li>
+                    <li><a href="bookmarks.html">Закладки</a></li>
+                    <li><a href="top.html">Топи</a></li>
+                    <li><a href="forum.html">Форум</a></li>
+                </ul>
+            </nav>
+            <div class="search-bar">
+                <input type="text" placeholder="Пошук манґи..." id="globalSearch">
+            </div>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вхід</a>
+                <a href="login.html?mode=register" class="btn-primary">Реєстрація</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="mangaDetails" class="section"></div>
+
+            <section class="comments-section" id="commentsSection">
+                <h3>Коментарі</h3>
+                <div class="comment-form">
+                    <textarea id="commentText" rows="3" placeholder="Напишіть ваш коментар..."></textarea>
+                    <button id="addCommentBtn" class="btn-primary">Додати коментар</button>
+                </div>
+                <div class="comment-list" id="commentList"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-logo">MangaBookStore</div>
+            <div class="footer-links">
+                <a href="#">Про нас</a>
+                <a href="#">Правила</a>
+                <a href="#">Підтримка</a>
+                <a href="#">API</a>
+            </div>
+            <div class="footer-copy">© 2025 MangaBookStore. Всі права захищені.</div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const id = parseInt(getUrlParameter('id'));
+            const manga = mangaDatabase.find(m => m.id === id);
+
+            if (!manga) {
+                document.getElementById('mangaDetails').innerHTML = '<p>Мангу не знайдено.</p>';
+                return;
+            }
+
+            const detailsDiv = document.getElementById('mangaDetails');
+            detailsDiv.innerHTML = `
+                <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+                    <img src="${manga.cover}" alt="${manga.title}" style="width: 200px; border-radius: 16px;">
+                    <div>
+                        <h1>${manga.title}</h1>
+                        <p>⭐ ${manga.rating} | ${manga.genre} | ${manga.status === 'ongoing' ? 'Триває' : 'Завершено'}</p>
+                        <p style="margin-top: 20px;">${manga.description}</p>
+                        <div style="margin-top: 30px;">
+                            <button id="bookmarkBtn" class="btn-outline">${isBookmarked(manga.id) ? '★ У закладках' : '☆ Додати в закладки'}</button>
+                            <a href="reader.html?id=${manga.id}&chapter=1" class="btn-primary" style="margin-left: 12px;">Читати розділ 1</a>
+                        </div>
+                    </div>
+                </div>
+                <h3 style="margin-top: 40px;">Список глав</h3>
+                <ul id="chapterList" style="list-style: none; margin-top: 20px;"></ul>
+            `;
+
+            const chapterList = document.getElementById('chapterList');
+            for (let i = 1; i <= 10; i++) {
+                const li = document.createElement('li');
+                li.style.marginBottom = '8px';
+                li.innerHTML = `<a href="reader.html?id=${manga.id}&chapter=${i}" style="color: #b9c3d4; text-decoration: none;">Розділ ${i}</a>`;
+                chapterList.appendChild(li);
+            }
+
+            const bookmarkBtn = document.getElementById('bookmarkBtn');
+            bookmarkBtn.addEventListener('click', () => {
+                if (isBookmarked(manga.id)) {
+                    if (removeBookmark(manga.id)) {
+                        bookmarkBtn.textContent = '☆ Додати в закладки';
+                    }
+                } else {
+                    addBookmark(manga.id);
+                    bookmarkBtn.textContent = '★ У закладках';
+                }
+            });
+
+            
+            const STORAGE_KEY = `mbs_comments_${manga.id}`;
+            function loadComments() {
+                try {
+                    const stored = localStorage.getItem(STORAGE_KEY);
+                    return stored ? JSON.parse(stored) : [];
+                } catch {
+                    return [];
+                }
+            }
+            function saveComments(comments) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(comments));
+            }
+            function renderComments() {
+                const comments = loadComments();
+                const list = document.getElementById('commentList');
+                list.innerHTML = '';
+                comments.forEach(c => {
+                    const div = document.createElement('div');
+                    div.className = 'comment-item';
+                    div.innerHTML = `<div class="comment-author">${c.author}</div>
+                                     <div class="comment-text">${c.text}</div>`;
+                    list.appendChild(div);
+                });
+            }
+
+            document.getElementById('addCommentBtn').addEventListener('click', () => {
+                const textarea = document.getElementById('commentText');
+                const text = textarea.value.trim();
+                if (text === '') {
+                    alert('Будь ласка, введіть текст коментаря.');
+                    return;
+                }
+                const comments = loadComments();
+                comments.push({ author: 'Користувач', text: text });
+                saveComments(comments);
+                renderComments();
+                textarea.value = '';
+                alert('Коментар додано!');
+            });
+
+            renderComments();
+        });
+    </script>
+</body>
+</html>

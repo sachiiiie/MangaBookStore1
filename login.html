@@ -1,0 +1,149 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вхід | MangaBookStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">Manga<span>BookStore</span></a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="catalog.html">Каталог</a></li>
+                    <li><a href="bookmarks.html">Закладки</a></li>
+                    <li><a href="top.html">Топи</a></li>
+                    <li><a href="forum.html">Форум</a></li>
+                </ul>
+            </nav>
+            <div class="search-bar">
+                <input type="text" placeholder="Пошук манґи..." id="globalSearch">
+            </div>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вхід</a>
+                <a href="login.html?mode=register" class="btn-primary">Реєстрація</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="form-container">
+                <h2 id="formTitle">Вхід</h2>
+                <form id="authForm">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Пароль</label>
+                        <input type="password" id="password" required minlength="6">
+                    </div>
+                    <div id="confirmGroup" class="form-group" style="display: none;">
+                        <label for="confirmPassword">Підтвердження пароля</label>
+                        <input type="password" id="confirmPassword">
+                    </div>
+                    <div id="errorMsg" class="error-message"></div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn-primary" id="submitBtn">Увійти</button>
+                        <button type="button" class="btn-outline" id="switchMode">Реєстрація</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-logo">MangaBookStore</div>
+            <div class="footer-links">
+                <a href="#">Про нас</a>
+                <a href="#">Правила</a>
+                <a href="#">Підтримка</a>
+                <a href="#">API</a>
+            </div>
+            <div class="footer-copy">© 2025 MangaBookStore. Всі права захищені.</div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const mode = urlParams.get('mode') || 'login';
+            const isRegister = mode === 'register';
+
+            const formTitle = document.getElementById('formTitle');
+            const submitBtn = document.getElementById('submitBtn');
+            const switchBtn = document.getElementById('switchMode');
+            const confirmGroup = document.getElementById('confirmGroup');
+            const confirmInput = document.getElementById('confirmPassword');
+            const errorMsg = document.getElementById('errorMsg');
+
+            function setMode(register) {
+                if (register) {
+                    formTitle.textContent = 'Реєстрація';
+                    submitBtn.textContent = 'Зареєструватися';
+                    switchBtn.textContent = 'Вхід';
+                    confirmGroup.style.display = 'block';
+                    confirmInput.required = true;
+                } else {
+                    formTitle.textContent = 'Вхід';
+                    submitBtn.textContent = 'Увійти';
+                    switchBtn.textContent = 'Реєстрація';
+                    confirmGroup.style.display = 'none';
+                    confirmInput.required = false;
+                }
+            }
+
+            setMode(isRegister);
+
+            switchBtn.addEventListener('click', () => {
+                const newMode = !(formTitle.textContent === 'Реєстрація');
+                setMode(newMode);
+                const newUrl = newMode ? '?mode=register' : '?';
+                window.history.replaceState(null, '', newUrl);
+                errorMsg.textContent = '';
+            });
+
+            document.getElementById('authForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value;
+                const isRegisterNow = confirmGroup.style.display === 'block';
+
+                if (!email || !password) {
+                    errorMsg.textContent = 'Будь ласка, заповніть усі поля.';
+                    return;
+                }
+                if (!email.includes('@') || !email.includes('.')) {
+                    errorMsg.textContent = 'Введіть коректний email.';
+                    return;
+                }
+                if (password.length < 6) {
+                    errorMsg.textContent = 'Пароль має містити щонайменше 6 символів.';
+                    return;
+                }
+                if (isRegisterNow) {
+                    const confirm = document.getElementById('confirmPassword').value;
+                    if (password !== confirm) {
+                        errorMsg.textContent = 'Паролі не співпадають.';
+                        return;
+                    }
+                }
+
+                if (isRegisterNow) {
+                    alert(`Реєстрація успішна! Ласкаво просимо, ${email}`);
+                    localStorage.setItem('mbs_user', email);
+                } else {
+                    alert(`Вхід виконано! З поверненням, ${email}`);
+                    localStorage.setItem('mbs_user', email);
+                }
+                window.location.href = 'index.html';
+            });
+        });
+    </script>
+</body>
+</html>

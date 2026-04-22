@@ -1,0 +1,147 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Читалка | MangaBookStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">Manga<span>BookStore</span></a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="catalog.html">Каталог</a></li>
+                    <li><a href="bookmarks.html">Закладки</a></li>
+                    <li><a href="top.html">Топи</a></li>
+                    <li><a href="forum.html">Форум</a></li>
+                </ul>
+            </nav>
+            <div class="search-bar">
+                <input type="text" placeholder="Пошук манґи..." id="globalSearch">
+            </div>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вхід</a>
+                <a href="login.html?mode=register" class="btn-primary">Реєстрація</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div id="readerContainer">
+                <h2 id="chapterTitle">Розділ ...</h2>
+                <div class="reader-controls">
+                    <button id="prevChapter" class="btn-outline">← Попередній розділ</button>
+                    <select id="chapterSelect"></select>
+                    <button id="nextChapter" class="btn-outline">Наступний розділ →</button>
+                </div>
+                <div id="pageContainer">
+                    <img id="pageImage" class="page-image" src="" alt="Сторінка манги">
+                </div>
+                <div class="reader-controls">
+                    <button id="prevPage" class="btn-outline">← Попередня сторінка</button>
+                    <span id="pageIndicator">1 / 1</span>
+                    <button id="nextPage" class="btn-outline">Наступна сторінка →</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-logo">MangaBookStore</div>
+            <div class="footer-links">
+                <a href="#">Про нас</a>
+                <a href="#">Правила</a>
+                <a href="#">Підтримка</a>
+                <a href="#">API</a>
+            </div>
+            <div class="footer-copy">© 2025 MangaBookStore. Всі права захищені.</div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const mangaId = parseInt(getUrlParameter('id'));
+            const chapter = parseInt(getUrlParameter('chapter')) || 1;
+            const manga = mangaDatabase.find(m => m.id === mangaId);
+            if (!manga) {
+                alert('Мангу не знайдено');
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const totalChapters = 10;
+            let currentChapter = chapter;
+            let currentPage = 1;
+            const totalPages = 5;
+
+            function updateUI() {
+                document.getElementById('chapterTitle').textContent = `${manga.title} — Розділ ${currentChapter}`;
+                const select = document.getElementById('chapterSelect');
+                select.innerHTML = '';
+                for (let i = 1; i <= totalChapters; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = `Розділ ${i}`;
+                    if (i === currentChapter) option.selected = true;
+                    select.appendChild(option);
+                }
+
+                document.getElementById('pageImage').src = `https://fakeimg.pl/800x1100/2a2f3a/fff?text=Сторінка+${currentPage}+розділу+${currentChapter}`;
+                document.getElementById('pageIndicator').textContent = `${currentPage} / ${totalPages}`;
+
+                document.getElementById('prevChapter').disabled = currentChapter <= 1;
+                document.getElementById('nextChapter').disabled = currentChapter >= totalChapters;
+                document.getElementById('prevPage').disabled = currentPage <= 1;
+                document.getElementById('nextPage').disabled = currentPage >= totalPages;
+            }
+
+            updateUI();
+
+            document.getElementById('chapterSelect').addEventListener('change', (e) => {
+                currentChapter = parseInt(e.target.value);
+                currentPage = 1;
+                updateUI();
+                window.history.replaceState(null, '', `?id=${mangaId}&chapter=${currentChapter}`);
+            });
+
+            document.getElementById('prevChapter').addEventListener('click', () => {
+                if (currentChapter > 1) {
+                    currentChapter--;
+                    currentPage = 1;
+                    updateUI();
+                    window.history.replaceState(null, '', `?id=${mangaId}&chapter=${currentChapter}`);
+                }
+            });
+
+            document.getElementById('nextChapter').addEventListener('click', () => {
+                if (currentChapter < totalChapters) {
+                    currentChapter++;
+                    currentPage = 1;
+                    updateUI();
+                    window.history.replaceState(null, '', `?id=${mangaId}&chapter=${currentChapter}`);
+                }
+            });
+
+            document.getElementById('prevPage').addEventListener('click', () => {
+                if (currentPage > 1) {
+                    currentPage--;
+                    updateUI();
+                }
+            });
+
+            document.getElementById('nextPage').addEventListener('click', () => {
+                if (currentPage < totalPages) {
+                    currentPage++;
+                    updateUI();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

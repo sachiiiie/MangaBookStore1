@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Закладки | MangaBookStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">Manga<span>BookStore</span></a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="catalog.html">Каталог</a></li>
+                    <li><a href="bookmarks.html">Закладки</a></li>
+                    <li><a href="top.html">Топи</a></li>
+                    <li><a href="forum.html">Форум</a></li>
+                </ul>
+            </nav>
+            <div class="search-bar">
+                <input type="text" placeholder="Пошук манґи..." id="globalSearch">
+            </div>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вхід</a>
+                <a href="login.html?mode=register" class="btn-primary">Реєстрація</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="section">
+                <h1>Мої закладки</h1>
+                <div class="manga-grid" id="bookmarksGrid"></div>
+                <p id="emptyMessage" style="display: none; color: #8e99b0;">У вас немає збережених тайтлів.</p>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-logo">MangaBookStore</div>
+            <div class="footer-links">
+                <a href="#">Про нас</a>
+                <a href="#">Правила</a>
+                <a href="#">Підтримка</a>
+                <a href="#">API</a>
+            </div>
+            <div class="footer-copy">© 2025 MangaBookStore. Всі права захищені.</div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bookmarks = getBookmarks();
+            const bookmarkedManga = mangaDatabase.filter(m => bookmarks.includes(m.id));
+            const grid = document.getElementById('bookmarksGrid');
+            const emptyMsg = document.getElementById('emptyMessage');
+
+            if (bookmarkedManga.length === 0) {
+                emptyMsg.style.display = 'block';
+            } else {
+                renderMangaGrid('bookmarksGrid', bookmarkedManga, true);
+                
+                grid.querySelectorAll('.manga-card .btn-outline').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const card = btn.closest('.manga-card');
+                        const url = new URL(card.href);
+                        const id = parseInt(url.searchParams.get('id'));
+                        if (removeBookmark(id)) {
+                            card.remove();
+                            if (grid.children.length === 0) {
+                                emptyMsg.style.display = 'block';
+                            }
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+</body>
+</html>

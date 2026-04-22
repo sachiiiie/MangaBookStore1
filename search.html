@@ -1,0 +1,71 @@
+﻿<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пошук | MangaBookStore</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">Manga<span>BookStore</span></a>
+            <nav class="main-nav">
+                <ul>
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="catalog.html">Каталог</a></li>
+                    <li><a href="bookmarks.html">Закладки</a></li>
+                    <li><a href="top.html">Топи</a></li>
+                    <li><a href="forum.html">Форум</a></li>
+                </ul>
+            </nav>
+            <div class="search-bar">
+                <input type="text" placeholder="Пошук манґи..." id="globalSearch">
+            </div>
+            <div class="auth-buttons">
+                <a href="login.html" class="btn-outline">Вхід</a>
+                <a href="login.html?mode=register" class="btn-primary">Реєстрація</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="section">
+                <h1>Результати пошуку</h1>
+                <div id="searchResultsInfo"></div>
+                <div class="manga-grid" id="searchGrid"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-logo">MangaBookStore</div>
+            <div class="footer-links">
+                <a href="#">Про нас</a>
+                <a href="#">Правила</a>
+                <a href="#">Підтримка</a>
+                <a href="#">API</a>
+            </div>
+            <div class="footer-copy">© 2025 MangaBookStore. Всі права захищені.</div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const query = getUrlParameter('q');
+            const infoDiv = document.getElementById('searchResultsInfo');
+            if (!query) {
+                infoDiv.innerHTML = '<p>Введіть пошуковий запит.</p>';
+                return;
+            }
+
+            const results = filterManga(mangaDatabase, { search: query, genre: 'all', status: 'all' });
+            infoDiv.innerHTML = `<p>Знайдено ${results.length} результатів за запитом "${query}"</p>`;
+            renderMangaGrid('searchGrid', results);
+        });
+    </script>
+</body>
+</html>
